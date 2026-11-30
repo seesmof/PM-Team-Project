@@ -1,12 +1,13 @@
 {% extends "base.html" %}
 
 {% block title %}
-Статус клієнтів
+📋 Статус клієнтів
 {% endblock %}
 
 {% block content %}
 <a href="{% url "index" %}">Додому</a>
-<h1>Статус клієнтів</h1>
+<h1>📋 Статус клієнтів</h1>
+<a href="{% url "new_client" %}">Додати клієнта</a>
 
 <table>
   <thead>
@@ -25,7 +26,10 @@
         <td>{{ user.total_clicks }}</td>
         <td>{{ user.average_clicking_speed }}</td>
         <td>{{ user.last_activity|date:"d.m.Y" }}</td>
-        <td><a href="{% url "delete" id=user.id %}">Видалити</a></td>
+        <td>
+          <a href="{% url "delete" id=user.id %}">Видалити</a><br />
+          <a href="{% url "edit" id=user.id %}">Редагувати</a>
+        </td>
       </tr>
     {% endfor %}
   </tbody>

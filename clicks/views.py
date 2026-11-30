@@ -1,11 +1,12 @@
-from datetime import datetime
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import render
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
+from django.views.generic import CreateView
+from django.contrib.auth.forms import UserCreationForm
 
-from .models import Client
-from .actions import seed_data
 from config.mongo import totals_collection
+from .actions import seed_data
+from .models import Client
 
 
 def index(request: HttpRequest) -> HttpResponse:
@@ -79,4 +80,32 @@ def delete_client(request: HttpRequest, id: int):
     # Delete the object
     client.delete()
     # Redirect to the status page
-    return HttpResponseRedirect(reverse("status"))
+    return HttpResponseRedirect(reverse_lazy("status"))
+
+
+def new_client(request: HttpRequest):
+    return HttpResponse("Wait...")
+
+
+def edit_client(request: HttpRequest, id: int):
+    client = Client.objects.get(pk=id)
+    return HttpResponse(f"Editing client {client.full_name}...")
+
+
+def chart(request: HttpRequest):
+    import plotly.express as px
+
+    average_clicking_speed = [85.7, 70.0, 66.2, 97.1, 5.5]
+
+    fig = px.line(
+        x=list(range(1, len(average_clicking_speed) + 1)),
+        y=average_clicking_speed,
+        title="Sample Interactive Data",
+        labels={"x": "X Axis", "y": "Y Axis"},
+    )
+    chart_html = fig.to_html(full_html=False, include_plotlyjs="cdn")
+    return render(
+        request=request,
+        template_name="clicks/chart.html",
+        context={"chart": chart_html},
+    )
