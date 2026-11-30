@@ -5,6 +5,7 @@ from django.views.generic import CreateView
 from django.contrib.auth.forms import UserCreationForm
 
 from config.mongo import totals_collection
+from .forms import NewClientForm
 from .actions import seed_data
 from .models import Client
 
@@ -84,7 +85,17 @@ def delete_client(request: HttpRequest, id: int):
 
 
 def new_client(request: HttpRequest):
-    return HttpResponse("Wait...")
+    if request.method == "POST":
+        form = NewClientForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return HttpResponseRedirect(reverse_lazy("status"))
+    else:
+        form = NewClientForm()
+
+    return render(
+        request=request, template_name="clicks/new_client.html", context={"form": form}
+    )
 
 
 def edit_client(request: HttpRequest, id: int):
