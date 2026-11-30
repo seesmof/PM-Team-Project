@@ -7,4 +7,5 @@ urlpatterns = [
     path("status/", views.status, name="status"),
     path("totals/", views.totals, name="totals"),
     path("delete/<int:id>", views.delete_client, name="delete"),
+    path("new_client/", views.new_client, name="new_client"),
 ]

@@ -1,11 +1,17 @@
 from datetime import datetime
+
+import plotly.express as px
+from django.contrib.auth.forms import UserCreationForm
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import render
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
+from django.views.generic import CreateView
 
-from .models import Client
+from config.mongo import totals_collection, user_stats_collection
+
 from .actions import seed_data
-from config.mongo import totals_collection
+from .forms import NewClientForm
+from .models import Client
 
 
 def index(request: HttpRequest) -> HttpResponse:
@@ -20,7 +26,7 @@ def status(request: HttpRequest) -> HttpResponse:
         if not clients:
             seed_data()
     except:
-        pass
+        print("Could not fetch users.")
     # Define context and add the mock data to it.
     context = {"users": clients or Client.objects.all() or {}}
     # Render the template.
@@ -55,6 +61,23 @@ def totals(request: HttpRequest):
             }
         )
 
+    # Fetch data from Mongo
+    all_user_stats = list(user_stats_collection.find())
+    # Create a figure with X for timestamps and Y for addition or subtraction
+    figure = px.line(
+        x=[doc["timestamp"] for doc in all_user_stats],
+        y=[1 if doc["operation_type"] == "Add" else -1 for doc in all_user_stats],
+        title="Графік створення або видалення користувачів",
+        labels={"x": "Дата", "y": "Створення / Видалення"},
+    )
+    # Make the background white
+    figure.update_layout(
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+    )
+    # Convert the chart to HTML for easy rendering
+    chart_html = figure.to_html(full_html=False, include_plotlyjs="cdn")
+
     # Define context either from the database document:
     retreived_document = totals_collection.find_one()
     if retreived_document is not None:
@@ -69,6 +92,9 @@ def totals(request: HttpRequest):
             "average_clicking_speed": average_clicking_speed,
         }
 
+    # Add the chart to context
+    context["chart"] = chart_html
+
     # Render the template
     return render(request=request, template_name="clicks/totals.html", context=context)
 
@@ -78,5 +104,35 @@ def delete_client(request: HttpRequest, id: int):
     client = Client.objects.get(pk=id)
     # Delete the object
     client.delete()
+    # Add a Mongo document
+    user_stats_collection.insert_one(
+        {"operation_type": "Delete", "timestamp": datetime.now()}
+    )
     # Redirect to the status page
-    return HttpResponseRedirect(reverse("status"))
+    return HttpResponseRedirect(reverse_lazy("status"))
+
+
+def new_client(request: HttpRequest):
+    # If the action was to send a form
+    if request.method == "POST":
+        # Get the form with user data
+        form = NewClientForm(request.POST)
+        # Check if it's all valid
+        if form.is_valid():
+            # Create a new object
+            form.save()
+            # Add a new document in the
+            user_stats_collection.insert_one(
+                {"operation_type": "Add", "timestamp": datetime.now()}
+            )
+            # Redirect user to status page
+            return HttpResponseRedirect(reverse_lazy("status"))
+    # If the user only requests a page
+    else:
+        # Give them a blank form
+        form = NewClientForm()
+
+    # Render the page
+    return render(
+        request=request, template_name="clicks/new_client.html", context={"form": form}
+    )

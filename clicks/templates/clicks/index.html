@@ -1,14 +1,36 @@
 {% extends "base.html" %}
 
 {% block title %}
-Головна сторінка
+🖱️ Головна сторінка
 {% endblock %}
 
 {% block content %}
-<h1>Клікер</h1>
+<h1>🖱️ Головна сторінка</h1>
 
-<ul>
-  <li><a href="{% url "status" %}">Статус всіх клієнтів</a></li>
-  <li><a href="{% url "totals" %}">Узагальнені дані всіх клієнтів</a></li>
-</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Позначка</th>
+      <th>Назва сторінки</th>
+      <th>Посилання</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>📋</td>
+      <td>Статус всіх клієнтів</td>
+      <td><a href="{% url "status" %}">Клік</a></td>
+    </tr>
+    <tr>
+      <td>📊</td>
+      <td>Узагальнені дані всіх клієнтів</td>
+      <td><a href="{% url "totals" %}">Клік</a></td>
+    </tr>
+    <tr>
+      <td>🆕</td>
+      <td>Новий клієнт</td>
+      <td><a href="{% url "new_client" %}">Клік</a></td>
+    </tr>
+  </tbody>
+</table>
 {% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}
+🆕 Новий клієнт
+{% endblock %}
+
+{% block content %}
+<a href="{% url "index" %}">Додому</a>
+<h1>🆕 Новий клієнт</h1>
+<a href="{% url "status" %}">До сторінки клієнтів</a>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Додати клієнта</button>
+</form>
+{% endblock %}
