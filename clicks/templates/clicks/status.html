@@ -28,7 +28,6 @@
         <td>{{ user.last_activity|date:"d.m.Y" }}</td>
         <td>
           <a href="{% url "delete" id=user.id %}">Видалити</a><br />
-          <a href="{% url "edit" id=user.id %}">Редагувати</a>
         </td>
       </tr>
     {% endfor %}

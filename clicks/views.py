@@ -1,12 +1,16 @@
+from datetime import datetime
+
+import plotly.express as px
+from django.contrib.auth.forms import UserCreationForm
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import render
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView
-from django.contrib.auth.forms import UserCreationForm
 
-from config.mongo import totals_collection
-from .forms import NewClientForm
+from config.mongo import totals_collection, user_stats_collection
+
 from .actions import seed_data
+from .forms import NewClientForm
 from .models import Client
 
 
@@ -22,7 +26,7 @@ def status(request: HttpRequest) -> HttpResponse:
         if not clients:
             seed_data()
     except:
-        pass
+        print("Could not fetch users.")
     # Define context and add the mock data to it.
     context = {"users": clients or Client.objects.all() or {}}
     # Render the template.
@@ -57,6 +61,23 @@ def totals(request: HttpRequest):
             }
         )
 
+    # Fetch data from Mongo
+    all_user_stats = list(user_stats_collection.find())
+    # Create a figure with X for timestamps and Y for addition or subtraction
+    figure = px.line(
+        x=[doc["timestamp"] for doc in all_user_stats],
+        y=[1 if doc["operation_type"] == "Add" else -1 for doc in all_user_stats],
+        title="Графік створення або видалення користувачів",
+        labels={"x": "Дата", "y": "Створення / Видалення"},
+    )
+    # Make the background white
+    figure.update_layout(
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+    )
+    # Convert the chart to HTML for easy rendering
+    chart_html = figure.to_html(full_html=False, include_plotlyjs="cdn")
+
     # Define context either from the database document:
     retreived_document = totals_collection.find_one()
     if retreived_document is not None:
@@ -71,6 +92,9 @@ def totals(request: HttpRequest):
             "average_clicking_speed": average_clicking_speed,
         }
 
+    # Add the chart to context
+    context["chart"] = chart_html
+
     # Render the template
     return render(request=request, template_name="clicks/totals.html", context=context)
 
@@ -80,43 +104,35 @@ def delete_client(request: HttpRequest, id: int):
     client = Client.objects.get(pk=id)
     # Delete the object
     client.delete()
+    # Add a Mongo document
+    user_stats_collection.insert_one(
+        {"operation_type": "Delete", "timestamp": datetime.now()}
+    )
     # Redirect to the status page
     return HttpResponseRedirect(reverse_lazy("status"))
 
 
 def new_client(request: HttpRequest):
+    # If the action was to send a form
     if request.method == "POST":
+        # Get the form with user data
         form = NewClientForm(request.POST)
+        # Check if it's all valid
         if form.is_valid():
+            # Create a new object
             form.save()
+            # Add a new document in the
+            user_stats_collection.insert_one(
+                {"operation_type": "Add", "timestamp": datetime.now()}
+            )
+            # Redirect user to status page
             return HttpResponseRedirect(reverse_lazy("status"))
+    # If the user only requests a page
     else:
+        # Give them a blank form
         form = NewClientForm()
 
+    # Render the page
     return render(
         request=request, template_name="clicks/new_client.html", context={"form": form}
-    )
-
-
-def edit_client(request: HttpRequest, id: int):
-    client = Client.objects.get(pk=id)
-    return HttpResponse(f"Editing client {client.full_name}...")
-
-
-def chart(request: HttpRequest):
-    import plotly.express as px
-
-    average_clicking_speed = [85.7, 70.0, 66.2, 97.1, 5.5]
-
-    fig = px.line(
-        x=list(range(1, len(average_clicking_speed) + 1)),
-        y=average_clicking_speed,
-        title="Sample Interactive Data",
-        labels={"x": "X Axis", "y": "Y Axis"},
-    )
-    chart_html = fig.to_html(full_html=False, include_plotlyjs="cdn")
-    return render(
-        request=request,
-        template_name="clicks/chart.html",
-        context={"chart": chart_html},
     )

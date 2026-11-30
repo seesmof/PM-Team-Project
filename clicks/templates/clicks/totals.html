@@ -12,4 +12,8 @@
   <li>Загальна кількість кліків: {{ total_clicks }}</li>
   <li>Середня швидкість натискання: {{ average_clicking_speed }}</li>
 </ul>
+
+<article>
+  {{ chart|safe }}
+</article>
 {% endblock %}
