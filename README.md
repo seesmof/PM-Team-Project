@@ -19,3 +19,5 @@ python manage.py runserver
 ```
 
 /\ - Для запуску застосунку у браузері.
+
+> Посилання на [базу знань](https://seesmof.notion.site/428e7b6c93a980b2b9d3fca7f6e20bf6?v=428e7b6c93a980ccb4ed000c70e049bb&source=copy_link), де є підказки щодо виконання робіт.
