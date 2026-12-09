@@ -1,11 +1,8 @@
-from datetime import datetime
-
-import plotly.express as px
-from django.contrib.auth.forms import UserCreationForm
-from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
+from django.urls import reverse_lazy
 from django.shortcuts import render
-from django.urls import reverse, reverse_lazy
-from django.views.generic import CreateView
+from datetime import datetime
+import plotly.express as px
 
 from config.mongo import totals_collection, user_stats_collection
 
@@ -136,3 +133,14 @@ def new_client(request: HttpRequest):
     return render(
         request=request, template_name="clicks/new_client.html", context={"form": form}
     )
+
+
+def oo_mqtt(request: HttpRequest):
+    context = {
+        "smart_watch_data": {
+            "temperature": 36.5,
+            "heart_rate": 70,
+            "number_of_steps_today": 8403,
+        }
+    }
+    return render(request, "clicks/oo_mqtt.html", context)
