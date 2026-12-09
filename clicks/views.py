@@ -138,7 +138,7 @@ def new_client(request: HttpRequest):
 def oo_mqtt(request: HttpRequest):
     context = {
         "smart_watch_data": {
-            "temperature": 36.5,
+            "temp": 36.5,
             "heart_rate": 70,
             "number_of_steps_today": 8403,
         }
