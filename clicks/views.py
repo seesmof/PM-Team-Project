@@ -1,3 +1,4 @@
+from config import settings
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render, redirect
 from django.urls import reverse_lazy
@@ -9,7 +10,7 @@ from config.mongo import totals_collection, user_stats_collection
 from .actions import seed_data
 from .forms import NewClientForm
 from .models import Client, MQTT_Message
-from .mqtt import client as mqtt_client
+from .mqtt import oleh_client
 
 
 def index(request: HttpRequest) -> HttpResponse:
@@ -151,7 +152,7 @@ def update_client(request: HttpRequest, id: int):
     return render(request, "clicks/update_client.html", context)
 
 
-def send_oo_mqtt(request: HttpRequest):
+def send_oleh_mqtt(request: HttpRequest):
     # Generate smart watch data
     temperature = random.uniform(33, 41)
     heart_rate = random.randint(60, 100)
@@ -160,17 +161,17 @@ def send_oo_mqtt(request: HttpRequest):
     # Form a payload
     data = "|".join([f"{temperature:.2f}", str(heart_rate), str(steps_number)])
     # Publish these changes into the server
-    rc, mid = mqtt_client.publish(topic="pm5-watch-data/data", payload=data)
+    rc, mid = oleh_client.publish(topic=settings.OLEH_ENDPOINT_NAME, payload=data)
 
     # Save the message
     mqtt_message = MQTT_Message(payload=data, owner=MQTT_Message.OwnerChoices.OLEH)
     mqtt_message.save()
 
     # Redirect to Oleh's MQTT page
-    return redirect("oo_mqtt")
+    return redirect("view_oleh_mqtt")
 
 
-def oo_mqtt(request: HttpRequest):
+def view_oleh_mqtt(request: HttpRequest):
     # Try getting the data from database
     try:
         data = MQTT_Message.objects.filter(owner=MQTT_Message.OwnerChoices.OLEH).latest(
@@ -190,4 +191,4 @@ def oo_mqtt(request: HttpRequest):
         "number_of_steps_today": steps_number,
     }
     # Render a page
-    return render(request, "clicks/oo_mqtt.html", context)
+    return render(request, "clicks/view_oleh_mqtt.html", context)

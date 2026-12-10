@@ -9,6 +9,6 @@ urlpatterns = [
     path("update/<int:id>", views.update_client, name="update"),
     path("delete/<int:id>", views.delete_client, name="delete"),
     path("new_client/", views.new_client, name="new_client"),
-    path("oo_mqtt/", views.oo_mqtt, name="oo_mqtt"),
-    path("send_oo_mqtt/", views.send_oo_mqtt, name="send_oo_mqtt"),
+    path("view_oleh_mqtt/", views.view_oleh_mqtt, name="view_oleh_mqtt"),
+    path("send_oleh_mqtt/", views.send_oleh_mqtt, name="send_oleh_mqtt"),
 ]
