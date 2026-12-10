@@ -5,9 +5,10 @@
 {% endblock %}
 
 {% block content %}
-<a href="{% url "index" %}">Додому</a>
+<a style="margin-top: 1rem;" href="{% url "index" %}">Додому</a>
 <h1>📋 Статус клієнтів</h1>
 <a href="{% url "new_client" %}">Додати клієнта</a>
+<a href="{% url "totals" %}">Узагальнені дані клієнтів</a>
 
 <table>
   <thead>
@@ -27,6 +28,7 @@
         <td>{{ user.average_clicking_speed }}</td>
         <td>{{ user.last_activity|date:"d.m.Y" }}</td>
         <td>
+          <a href="{% url "update" id=user.id %}">Змінити</a><br />
           <a href="{% url "delete" id=user.id %}">Видалити</a><br />
         </td>
       </tr>

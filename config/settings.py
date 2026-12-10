@@ -133,3 +133,13 @@ MAILERS = {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },
 }
+
+# MQTT
+MQTT_SERVER = "localhost"
+MQTT_PORT = 1883
+MQTT_KEEPALIVE = 60
+MQTT_USER = ""
+MQTT_PASSWORD = ""
+
+OLEH_ENDPOINT_NAME = "pm5-watch-data/data"
+MAKSYM_ENPOINT_NAME = "pm5-stress-level/data"

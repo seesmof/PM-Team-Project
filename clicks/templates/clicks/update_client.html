@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}
+Зміна даних клієнта "{{ client.full_name }}"
+{% endblock %}
+
+{% block content %}
+<a style="margin-top: 1rem;" href="{% url "index" %}">Додому</a>
+<h1>Зміна даних клієнта "{{ client.full_name }}"</h1>
+<a href="{% url "status" %}">До сторінки клієнтів</a>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Змінити</button>
+</form>
+{% endblock %}

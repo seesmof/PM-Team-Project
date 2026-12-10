@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}
+🛜 Дані з фітнес браслету
+{% endblock %}
+
+{% block content %}
+<a style="margin-top: 1rem;" href="{% url "index" %}">Додому</a>
+<h1>🛜 Дані з фітнес браслету</h1>
+<a href="{% url "send_oleh_mqtt" %}">Отримати нові дані</a>
+
+<table>
+  <thead>
+    <tr>
+      <th>Показник</th>
+      <th>Значення</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Температура тіла (градуси Цельсія)</td>
+      <td>{{ temp }}</td>
+    </tr>
+    <tr>
+      <td>Сердечний ритм (ударів на хвилину)</td>
+      <td>{{ heart_rate }}</td>
+    </tr>
+    <tr>
+      <td>Кількість кроків за сьогодні</td>
+      <td>{{ number_of_steps_today }}</td>
+    </tr>
+  </tbody>
+</table>
+{% endblock %}
