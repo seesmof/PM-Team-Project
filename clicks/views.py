@@ -3,12 +3,13 @@ from django.urls import reverse_lazy
 from django.shortcuts import render
 from datetime import datetime
 import plotly.express as px
+import random
 
 from config.mongo import totals_collection, user_stats_collection
-
 from .actions import seed_data
 from .forms import NewClientForm
-from .models import Client
+from .models import Client, MQTT_Message
+from .mqtt import client as mqtt_client
 
 
 def index(request: HttpRequest) -> HttpResponse:
@@ -135,12 +136,41 @@ def new_client(request: HttpRequest):
     )
 
 
+def send_oo_mqtt(request: HttpRequest):
+    # Generate smart watch data
+    temperature = random.uniform(33, 41)
+    heart_rate = random.randint(60, 100)
+    steps_number = random.randint(1_000, 20_000)
+
+    # Form a payload
+    data = "|".join([f"{temperature:.2f}", str(heart_rate), str(steps_number)])
+    # Publish these changes into the server
+    rc, mid = mqtt_client.publish(topic="pm5-watch-data/data", payload=data)
+
+    # Save the message
+    mqtt_message = MQTT_Message(payload=data)
+    mqtt_message.save()
+
+    # Redirect to Oleh's MQTT page
+    return HttpResponseRedirect(reverse_lazy("oo_mqtt"))
+
+
 def oo_mqtt(request: HttpRequest):
+    # Try getting the data from database
+    try:
+        data = MQTT_Message.objects.latest("created_at")
+        temperature, heart_rate, steps_number = data.payload.split("|")
+    # If it doesn't exist, fall back to default values
+    except:
+        temperature = "36.7"
+        heart_rate = "70"
+        steps_number = "0"
+
+    # Define context
     context = {
-        "smart_watch_data": {
-            "temp": 36.5,
-            "heart_rate": 70,
-            "number_of_steps_today": 8403,
-        }
+        "temp": temperature,
+        "heart_rate": heart_rate,
+        "number_of_steps_today": steps_number,
     }
+    # Render a page
     return render(request, "clicks/oo_mqtt.html", context)

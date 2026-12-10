@@ -7,6 +7,7 @@
 {% block content %}
 <a style="margin-top: 1rem;" href="{% url "index" %}">Додому</a>
 <h1>🛜 Дані з фітнес браслету</h1>
+<a href="{% url "send_oo_mqtt" %}">Отримати нові дані</a>
 
 <table>
   <thead>
@@ -18,15 +19,15 @@
   <tbody>
     <tr>
       <td>Температура тіла (градуси Цельсія)</td>
-      <td>{{ smart_watch_data.temp }}</td>
+      <td>{{ temp }}</td>
     </tr>
     <tr>
       <td>Сердечний ритм (ударів на хвилину)</td>
-      <td>{{ smart_watch_data.heart_rate }}</td>
+      <td>{{ heart_rate }}</td>
     </tr>
     <tr>
       <td>Кількість кроків за сьогодні</td>
-      <td>{{ smart_watch_data.number_of_steps_today }}</td>
+      <td>{{ number_of_steps_today }}</td>
     </tr>
   </tbody>
 </table>

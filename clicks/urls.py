@@ -9,4 +9,5 @@ urlpatterns = [
     path("delete/<int:id>", views.delete_client, name="delete"),
     path("new_client/", views.new_client, name="new_client"),
     path("oo_mqtt/", views.oo_mqtt, name="oo_mqtt"),
+    path("send_oo_mqtt/", views.send_oo_mqtt, name="send_oo_mqtt"),
 ]

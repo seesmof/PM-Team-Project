@@ -133,3 +133,10 @@ MAILERS = {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },
 }
+
+# MQTT
+MQTT_SERVER = "localhost"
+MQTT_PORT = 1883
+MQTT_KEEPALIVE = 60
+MQTT_USER = ""
+MQTT_PASSWORD = ""
