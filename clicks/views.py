@@ -1,6 +1,6 @@
-from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
+from django.http import HttpRequest, HttpResponse
+from django.shortcuts import render, redirect
 from django.urls import reverse_lazy
-from django.shortcuts import render
 from datetime import datetime
 import plotly.express as px
 import random
@@ -107,7 +107,7 @@ def delete_client(request: HttpRequest, id: int):
         {"operation_type": "Delete", "timestamp": datetime.now()}
     )
     # Redirect to the status page
-    return HttpResponseRedirect(reverse_lazy("status"))
+    return redirect("status")
 
 
 def new_client(request: HttpRequest):
@@ -124,7 +124,7 @@ def new_client(request: HttpRequest):
                 {"operation_type": "Add", "timestamp": datetime.now()}
             )
             # Redirect user to status page
-            return HttpResponseRedirect(reverse_lazy("status"))
+            return redirect("status")
     # If the user only requests a page
     else:
         # Give them a blank form
@@ -134,6 +134,21 @@ def new_client(request: HttpRequest):
     return render(
         request=request, template_name="clicks/new_client.html", context={"form": form}
     )
+
+
+def update_client(request: HttpRequest, id: int):
+    client = Client.objects.get(pk=id)
+
+    if request.method == "POST":
+        form = NewClientForm(request.POST, instance=client)
+        if form.is_valid():
+            form.save()
+            return redirect("status")
+    else:
+        form = NewClientForm(instance=client)
+
+    context = {"form": form, "client": client}
+    return render(request, "clicks/update_client.html", context)
 
 
 def send_oo_mqtt(request: HttpRequest):
@@ -152,7 +167,7 @@ def send_oo_mqtt(request: HttpRequest):
     mqtt_message.save()
 
     # Redirect to Oleh's MQTT page
-    return HttpResponseRedirect(reverse_lazy("oo_mqtt"))
+    return redirect("oo_mqtt")
 
 
 def oo_mqtt(request: HttpRequest):
