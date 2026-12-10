@@ -163,7 +163,7 @@ def send_oo_mqtt(request: HttpRequest):
     rc, mid = mqtt_client.publish(topic="pm5-watch-data/data", payload=data)
 
     # Save the message
-    mqtt_message = MQTT_Message(payload=data)
+    mqtt_message = MQTT_Message(payload=data, owner=MQTT_Message.OwnerChoices.OLEH)
     mqtt_message.save()
 
     # Redirect to Oleh's MQTT page
@@ -173,7 +173,9 @@ def send_oo_mqtt(request: HttpRequest):
 def oo_mqtt(request: HttpRequest):
     # Try getting the data from database
     try:
-        data = MQTT_Message.objects.latest("created_at")
+        data = MQTT_Message.objects.filter(owner=MQTT_Message.OwnerChoices.OLEH).latest(
+            "created_at"
+        )
         temperature, heart_rate, steps_number = data.payload.split("|")
     # If it doesn't exist, fall back to default values
     except:

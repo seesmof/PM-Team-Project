@@ -7,13 +7,13 @@ class Client(models.Model):
         verbose_name="Загальна кількість кліків"
     )
     average_clicking_speed = models.FloatField(
-        help_text="Вимірюється у натисканнях за хвилину.",
         verbose_name="Середня швидкість натискання",
+        help_text="Вимірюється у натисканнях за хвилину.",
     )
     last_activity = models.DateTimeField(
         auto_now=True,
-        help_text="Вказується час та дата, коли користувач востаннє був у мережі.",
         verbose_name="Час останної активності",
+        help_text="Вказується час та дата, коли користувач востаннє був у мережі.",
     )
 
     def __str__(self):
@@ -21,9 +21,21 @@ class Client(models.Model):
 
 
 class MQTT_Message(models.Model):
+    class OwnerChoices(models.TextChoices):
+        OLEH = "oleh", "Олег"
+        MAKSYM = "maksym", "Максим"
+
     payload = models.CharField(
-        help_text="Це має бути повідомлення за протоколом MQTT",
+        max_length=255,
         verbose_name="Повідомлення",
+        help_text="Це має бути повідомлення за протоколом MQTT",
+    )
+    owner = models.CharField(
+        max_length=20,
+        choices=OwnerChoices.choices,
+        default=OwnerChoices.OLEH,
+        verbose_name="Власник",
+        help_text="Оберіть власника повідомлення",
     )
     created_at = models.DateTimeField(
         auto_now_add=True,
