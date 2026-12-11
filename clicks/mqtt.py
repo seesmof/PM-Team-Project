@@ -24,10 +24,10 @@ oleh_client = mqtt.Client()
 oleh_client.on_connect = oleh_on_connect
 oleh_client.on_message = on_message
 oleh_client.username_pw_set(settings.MQTT_USER, settings.MQTT_PASSWORD)
-oleh_client.connect(
-    host=settings.MQTT_SERVER,
-    port=settings.MQTT_PORT,
-    keepalive=settings.MQTT_KEEPALIVE,
-)
+# oleh_client.connect(
+#    host=settings.MQTT_SERVER,
+#    port=settings.MQTT_PORT,
+#    keepalive=settings.MQTT_KEEPALIVE,
+# )
 
 # Maksym's MQTT client

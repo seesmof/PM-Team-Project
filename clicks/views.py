@@ -192,3 +192,6 @@ def view_oleh_mqtt(request: HttpRequest):
     }
     # Render a page
     return render(request, "clicks/view_oleh_mqtt.html", context)
+
+def jokes_view(request):
+    return render(request, "clicks/jokes.html")
