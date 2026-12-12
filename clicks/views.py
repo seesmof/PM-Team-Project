@@ -1,13 +1,12 @@
-from config import settings
+import numpy as np
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render, redirect
-from django.urls import reverse_lazy
 from datetime import datetime
 import plotly.express as px
 import random
-from config.mongo import stress_collection
 
-from config.mongo import totals_collection, user_stats_collection
+from config.mongo import totals_collection, user_stats_collection, stress_collection
+from config import settings
 from .actions import seed_data
 from .forms import NewClientForm
 from .models import Client, MQTT_Message
@@ -37,11 +36,11 @@ def totals(request: HttpRequest):
     # Retreive all clients
     all_clients = list(Client.objects.all())
     # Sum up all the clicks
-    total_clicks = sum(client.total_clicks for client in all_clients)
+    total_clicks = int(np.sum([client.total_clicks for client in all_clients]))
     # Calculate an average of clients' clicking speed
-    average_clicking_speed = sum(
-        client.average_clicking_speed for client in all_clients
-    ) / len(all_clients)
+    average_clicking_speed = np.average(
+        [client.average_clicking_speed for client in all_clients]
+    )
 
     # Create a document or update an existing one
     retreived_document = totals_collection.find_one()
@@ -194,12 +193,11 @@ def view_oleh_mqtt(request: HttpRequest):
     # Render a page
     return render(request, "clicks/view_oleh_mqtt.html", context)
 
+
 def jokes_view(request):
     # Дістаємо всі методи з бази даних
     methods_from_db = list(stress_collection.find())
 
     # Передаємо їх у шаблон
-    context = {
-        "methods": methods_from_db
-    }
+    context = {"methods": methods_from_db}
     return render(request, "clicks/jokes.html", context)
