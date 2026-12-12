@@ -5,6 +5,7 @@ from django.urls import reverse_lazy
 from datetime import datetime
 import plotly.express as px
 import random
+from config.mongo import stress_collection
 
 from config.mongo import totals_collection, user_stats_collection
 from .actions import seed_data
@@ -194,4 +195,11 @@ def view_oleh_mqtt(request: HttpRequest):
     return render(request, "clicks/view_oleh_mqtt.html", context)
 
 def jokes_view(request):
-    return render(request, "clicks/jokes.html")
+    # Дістаємо всі методи з бази даних
+    methods_from_db = list(stress_collection.find())
+
+    # Передаємо їх у шаблон
+    context = {
+        "methods": methods_from_db
+    }
+    return render(request, "clicks/jokes.html", context)
