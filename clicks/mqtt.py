@@ -7,7 +7,7 @@ def maksym_on_connect(mqtt_client, userdata, flags, rc): ...
 
 def oleh_on_connect(mqtt_client, userdata, flags, rc):
     if rc == 0:
-        print(f"Під'єднався до MQTT Олега успішноі...")
+        print(f"Під'єднався до MQTT Олега успішно...")
         mqtt_client.subscribe(settings.OLEH_ENDPOINT_NAME)
     else:
         print(f"Не вдалося підключитися, код: {rc}")

@@ -78,7 +78,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 load_dotenv()
 
-MONGO_URI = os.getenv("DB_URI")
+MONGO_URI = os.getenv("DB_URI") or "mongodb://localhost:27017/"
 
 DATABASES = {
     "default": {
