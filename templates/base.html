@@ -2,7 +2,19 @@
 <html>
 <head>
   <title>{% block title %}Клікер{% endblock %}</title>
-  <link rel="stylesheet" href="https://cdn.simplecss.org/simple.min.css">
+  <style>
+    body {
+      font-family: Roboto, Arial, Helvetica, Verdana;
+    }
+    table td, table th {
+      text-align: left;
+      border: 1px solid;
+      padding: .3rem;
+    }
+    table {
+      border-collapse: collapse;
+    }
+  </style>
 </head>
 <body>
   {% block content %}{% endblock %}

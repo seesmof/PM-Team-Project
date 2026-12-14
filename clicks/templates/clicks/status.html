@@ -5,12 +5,12 @@
 {% endblock %}
 
 {% block content %}
-<a style="margin-top: 1rem;" href="{% url "index" %}">Додому</a>
+<a href="{% url "index" %}">Додому</a>
 <h1>📋 Статус клієнтів</h1>
-<a href="{% url "new_client" %}">Додати клієнта</a>
+<a href="{% url "new_client" %}">Додати клієнта</a> <br />
 <a href="{% url "totals" %}">Узагальнені дані клієнтів</a>
 
-<table>
+<table style="margin-top: 1rem;">
   <thead>
     <tr>
       <th>Ім'я</th>

@@ -5,11 +5,11 @@
 {% endblock %}
 
 {% block content %}
-<a style="margin-top: 1rem;" href="{% url "index" %}">Додому</a>
+<a href="{% url "index" %}">Додому</a>
 <h1>🛜 Дані з фітнес браслету</h1>
 <a href="{% url "send_oleh_mqtt" %}">Отримати нові дані</a>
 
-<table>
+<table style="margin-top: 1rem;">
   <thead>
     <tr>
       <th>Показник</th>
